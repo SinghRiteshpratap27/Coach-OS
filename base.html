@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>{% block title %}Coach OS{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --brand: #4f46e5;
+      --brand-light: #ede9fe;
+      --brand-dark: #3730a3;
+      --sidebar-w: 230px;
+    }
+    body { background: #f8f7ff; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      position: fixed; top: 0; left: 0;
+      width: var(--sidebar-w); height: 100vh;
+      background: #fff;
+      border-right: 1px solid #ede9fe;
+      display: flex; flex-direction: column;
+      z-index: 100;
+    }
+    .sidebar-brand {
+      padding: 22px 20px 16px;
+      border-bottom: 1px solid #ede9fe;
+    }
+    .sidebar-brand .logo-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--brand); display: inline-flex;
+      align-items: center; justify-content: center;
+      color: #fff; font-size: 18px; margin-right: 8px;
+    }
+    .sidebar-brand span { font-size: 17px; font-weight: 700; color: #1e1b4b; }
+    .sidebar-brand small { display: block; font-size: 10px; color: #9ca3af; margin-top: 2px; margin-left: 44px; }
+
+    .nav-section { padding: 16px 12px 4px; font-size: 10px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .08em; color: #a5b4fc; }
+    .sidebar .nav-link {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 14px; border-radius: 8px; margin: 1px 8px;
+      color: #6b7280; font-size: 13.5px; font-weight: 500;
+      text-decoration: none; transition: all .15s;
+    }
+    .sidebar .nav-link i { font-size: 16px; width: 20px; text-align: center; }
+    .sidebar .nav-link:hover { background: var(--brand-light); color: var(--brand); }
+    .sidebar .nav-link.active { background: var(--brand-light); color: var(--brand); font-weight: 600; }
+    .sidebar-footer { margin-top: auto; padding: 14px 16px; border-top: 1px solid #ede9fe; }
+    .sidebar-footer a { color: #9ca3af; font-size: 12px; text-decoration: none; }
+    .sidebar-footer a:hover { color: #e74c3c; }
+
+    /* ── Main ── */
+    .main-content { margin-left: var(--sidebar-w); min-height: 100vh; padding: 28px 32px; }
+    .page-header { margin-bottom: 24px; }
+    .page-header h4 { font-size: 22px; font-weight: 700; color: #1e1b4b; margin: 0; }
+    .page-header p  { color: #9ca3af; font-size: 13px; margin: 4px 0 0; }
+
+    /* ── Metric cards ── */
+    .metric-card {
+      background: #fff; border-radius: 14px; padding: 22px 20px;
+      border: 1px solid #ede9fe; transition: box-shadow .2s;
+    }
+    .metric-card:hover { box-shadow: 0 4px 20px rgba(79,70,229,.1); }
+    .metric-card .metric-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; margin-bottom: 14px;
+    }
+    .metric-card .metric-label { font-size: 12px; color: #9ca3af; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; }
+    .metric-card .metric-value { font-size: 28px; font-weight: 700; color: #1e1b4b; line-height: 1.1; margin: 4px 0 2px; }
+    .metric-card .metric-sub   { font-size: 12px; color: #6b7280; }
+
+    /* ── Cards ── */
+    .content-card { background: #fff; border-radius: 14px; border: 1px solid #ede9fe; padding: 22px; margin-bottom: 22px; }
+    .content-card .card-title { font-size: 15px; font-weight: 700; color: #1e1b4b; margin-bottom: 18px; }
+
+    /* ── Table ── */
+    .table thead th { font-size: 11px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: .06em; color: #9ca3af; border-bottom: 1px solid #ede9fe; padding: 10px 14px; }
+    .table tbody td { font-size: 13.5px; color: #374151; padding: 11px 14px;
+      border-bottom: 1px solid #f5f3ff; vertical-align: middle; }
+    .table tbody tr:hover { background: #faf9ff; }
+    .table tbody tr:last-child td { border-bottom: none; }
+
+    /* ── Badges ── */
+    .badge-paid    { background: #d1fae5; color: #065f46; font-size: 11px; padding: 4px 10px; border-radius: 20px; font-weight: 600; }
+    .badge-pending { background: #fee2e2; color: #991b1b; font-size: 11px; padding: 4px 10px; border-radius: 20px; font-weight: 600; }
+
+    /* ── Buttons ── */
+    .btn-brand { background: var(--brand); color: #fff; border: none; border-radius: 8px;
+      padding: 7px 16px; font-size: 13px; font-weight: 500; }
+    .btn-brand:hover { background: var(--brand-dark); color: #fff; }
+    .btn-wa { background: #25d366; color: #fff; border: none; border-radius: 8px;
+      padding: 5px 12px; font-size: 12px; }
+    .btn-wa:hover { background: #1ebe5a; color: #fff; }
+
+    /* ── Search ── */
+    .search-box { background: #f5f3ff; border: 1px solid #ede9fe; border-radius: 8px;
+      padding: 8px 14px; font-size: 13px; width: 260px; }
+    .search-box:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(79,70,229,.1); }
+
+    /* ── Alerts ── */
+    .alert { border-radius: 10px; font-size: 13px; }
+
+    /* ── Row highlight ── */
+    .row-overdue { background: #fff5f5 !important; }
+
+    /* ── Attendance checklist ── */
+    .att-student-row { display: flex; align-items: center; gap: 12px;
+      padding: 10px 14px; border-radius: 8px; margin-bottom: 4px; background: #faf9ff; }
+    .att-student-row:hover { background: #ede9fe; }
+    .att-student-row label { font-size: 13.5px; color: #374151; cursor: pointer; flex: 1; }
+    .form-check-input:checked { background-color: var(--brand); border-color: var(--brand); }
+
+    /* ── Attendance bar ── */
+    .att-bar-bg { height: 6px; background: #ede9fe; border-radius: 3px; flex: 1; }
+    .att-bar-fill { height: 100%; border-radius: 3px; background: var(--brand); }
+
+    /* ── Modal ── */
+    .modal-content { border-radius: 14px; border: none; box-shadow: 0 20px 60px rgba(0,0,0,.15); }
+    .modal-header { border-bottom: 1px solid #ede9fe; padding: 18px 22px; }
+    .modal-title { font-weight: 700; color: #1e1b4b; }
+    .form-label { font-size: 12px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: .04em; }
+    .form-control, .form-select {
+      border: 1px solid #e5e7eb; border-radius: 8px;
+      font-size: 13.5px; padding: 9px 13px;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--brand); box-shadow: 0 0 0 3px rgba(79,70,229,.1);
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .main-content { margin-left: 0; padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+{% if session.get('logged_in') %}
+<nav class="sidebar">
+  <div class="sidebar-brand">
+    <span class="logo-icon"><i class="bi bi-mortarboard-fill"></i></span>
+    <span>Coach OS</span>
+    <small>Institute Management</small>
+  </div>
+
+  <div class="nav-section">Main Menu</div>
+  <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+    <i class="bi bi-grid-1x2"></i> Dashboard
+  </a>
+  <a href="{{ url_for('students') }}" class="nav-link {% if request.endpoint == 'students' %}active{% endif %}">
+    <i class="bi bi-people"></i> Students
+  </a>
+  <a href="{{ url_for('attendance') }}" class="nav-link {% if request.endpoint == 'attendance' %}active{% endif %}">
+    <i class="bi bi-calendar-check"></i> Attendance
+  </a>
+  <a href="{{ url_for('fees') }}" class="nav-link {% if request.endpoint == 'fees' %}active{% endif %}">
+    <i class="bi bi-currency-rupee"></i> Fee Tracker
+  </a>
+
+  <div class="sidebar-footer">
+    <i class="bi bi-circle-fill" style="color:#10b981;font-size:8px;margin-right:6px"></i>
+    <span style="font-size:12px;color:#6b7280">admin@coachOS.com</span><br>
+    <a href="{{ url_for('logout') }}" style="margin-top:8px;display:inline-block;">
+      <i class="bi bi-box-arrow-left"></i> Logout
+    </a>
+  </div>
+</nav>
+{% endif %}
+
+<div class="{% if session.get('logged_in') %}main-content{% endif %}">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }} alert-dismissible fade show" role="alert">
+          {{ msg }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

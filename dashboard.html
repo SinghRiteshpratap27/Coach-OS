@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — Coach OS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h4>Dashboard</h4>
+  <p>Welcome back! Here's what's happening at your institute today.</p>
+</div>
+
+<!-- Metric Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="metric-card">
+      <div class="metric-icon" style="background:#ede9fe;color:#4f46e5"><i class="bi bi-people-fill"></i></div>
+      <div class="metric-label">Total Students</div>
+      <div class="metric-value">{{ total_students }}</div>
+      <div class="metric-sub">Across all batches</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="metric-card">
+      <div class="metric-icon" style="background:#d1fae5;color:#059669"><i class="bi bi-collection-fill"></i></div>
+      <div class="metric-label">Active Batches</div>
+      <div class="metric-value">{{ total_batches }}</div>
+      <div class="metric-sub">Currently running</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="metric-card">
+      <div class="metric-icon" style="background:#fef3c7;color:#d97706"><i class="bi bi-currency-rupee"></i></div>
+      <div class="metric-label">Fees Collected</div>
+      <div class="metric-value">₹{{ fees_collected }}</div>
+      <div class="metric-sub">From paid students</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="metric-card">
+      <div class="metric-icon" style="background:#fee2e2;color:#dc2626"><i class="bi bi-graph-up"></i></div>
+      <div class="metric-label">Attendance Rate</div>
+      <div class="metric-value">{{ att_rate }}%</div>
+      <div class="metric-sub">This week average</div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts -->
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="content-card" style="height:340px">
+      <div class="card-title">Batch-wise Student Count</div>
+      <canvas id="batchChart" style="max-height:260px"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="content-card" style="height:340px">
+      <div class="card-title">Daily Attendance — Last 14 Days</div>
+      <canvas id="attChart" style="max-height:260px"></canvas>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const batchColors = ['#4f46e5','#7c3aed','#0891b2'];
+new Chart(document.getElementById('batchChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ batch_labels | tojson }},
+    datasets: [{
+      data: {{ batch_counts | tojson }},
+      backgroundColor: batchColors,
+      borderRadius: 8,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: true, grid: { color: '#f5f3ff' },
+           ticks: { font: { size: 11 }, color: '#9ca3af', stepSize: 1 } },
+      x: { grid: { display: false }, ticks: { font: { size: 12 }, color: '#374151' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('attChart'), {
+  type: 'line',
+  data: {
+    labels: {{ daily_labels | tojson }},
+    datasets: [{
+      label: 'Students Present',
+      data: {{ daily_counts | tojson }},
+      borderColor: '#4f46e5',
+      backgroundColor: 'rgba(79,70,229,.08)',
+      fill: true,
+      tension: 0.4,
+      pointBackgroundColor: '#4f46e5',
+      pointRadius: 4,
+      pointHoverRadius: 6,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: true, grid: { color: '#f5f3ff' },
+           ticks: { font: { size: 11 }, color: '#9ca3af', stepSize: 1 } },
+      x: { grid: { display: false }, ticks: { font: { size: 11 }, color: '#9ca3af' } }
+    }
+  }
+});
+</script>
+{% endblock %}

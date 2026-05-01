@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block title %}Fee Tracker — Coach OS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h4>Fee Tracker</h4>
+  <p>Track payment status and follow up on pending fees.</p>
+</div>
+
+<!-- Summary -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="metric-card">
+      <div class="metric-icon" style="background:#d1fae5;color:#059669"><i class="bi bi-check-circle-fill"></i></div>
+      <div class="metric-label">Collected</div>
+      <div class="metric-value">₹{{ collected }}</div>
+      <div class="metric-sub">From paid students</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="metric-card">
+      <div class="metric-icon" style="background:#fee2e2;color:#dc2626"><i class="bi bi-exclamation-circle-fill"></i></div>
+      <div class="metric-label">Pending</div>
+      <div class="metric-value">₹{{ pending }}</div>
+      <div class="metric-sub">Yet to be collected</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="metric-card">
+      <div class="metric-icon" style="background:#fef3c7;color:#d97706"><i class="bi bi-clock-fill"></i></div>
+      <div class="metric-label">Overdue (7+ days)</div>
+      <div class="metric-value">
+        {{ fee_data | selectattr('days_overdue', 'gt', 7) | list | length }}
+      </div>
+      <div class="metric-sub">Students need follow-up</div>
+    </div>
+  </div>
+</div>
+
+<div class="content-card">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="card-title mb-0">All Students — Fee Status</div>
+    <div style="font-size:12px;color:#9ca3af">
+      <i class="bi bi-square-fill me-1" style="color:#fff5f5"></i> Overdue &gt; 7 days highlighted
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Student</th><th>Batch</th><th>Monthly Fee</th>
+          <th>Due Date</th><th>Status</th><th>Days Overdue</th><th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in fee_data %}
+        <tr {% if row.status == 'Pending' and row.days_overdue > 7 %}class="row-overdue"{% endif %}>
+          <td><strong>{{ row.name }}</strong></td>
+          <td>
+            <span style="background:#ede9fe;color:#4f46e5;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600">
+              {{ row.batch }}
+            </span>
+          </td>
+          <td style="font-weight:600">₹{{ "{:,.0f}".format(row.amount) }}</td>
+          <td style="color:#6b7280;font-size:13px">
+            {{ row.due_date.strftime('%d %b %Y') if row.due_date else '—' }}
+          </td>
+          <td>
+            <span class="badge-{{ 'paid' if row.status == 'Paid' else 'pending' }}">
+              {{ row.status }}
+            </span>
+          </td>
+          <td>
+            {% if row.status == 'Pending' and row.days_overdue > 0 %}
+              <span style="color:#dc2626;font-weight:600;font-size:13px">
+                <i class="bi bi-exclamation-triangle-fill me-1"></i>{{ row.days_overdue }} days
+              </span>
+            {% elif row.status == 'Paid' %}
+              <span style="color:#10b981;font-size:13px"><i class="bi bi-check2-circle me-1"></i>—</span>
+            {% else %}
+              <span style="color:#9ca3af;font-size:13px">Not due yet</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if row.status == 'Pending' %}
+            <button class="btn btn-sm btn-brand btn-fee-paid" data-id="{{ row.id }}" data-name="{{ row.name }}"
+              style="font-size:12px;border-radius:7px;padding:5px 12px">
+              <i class="bi bi-check2"></i> Mark Paid
+            </button>
+            {% else %}
+            <span style="color:#10b981;font-size:12px"><i class="bi bi-check-circle-fill"></i> Collected</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll('.btn-fee-paid').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const id = this.dataset.id, name = this.dataset.name;
+    if (!confirm(`Mark ${name}'s fee as Paid?`)) return;
+    fetch(`/students/mark_paid/${id}`, { method: 'POST' })
+      .then(r => r.json()).then(d => {
+        if (d.status === 'ok') {
+          alert(`${name} marked as Paid!`);
+          location.reload();
+        }
+      });
+  });
+});
+</script>
+{% endblock %}
